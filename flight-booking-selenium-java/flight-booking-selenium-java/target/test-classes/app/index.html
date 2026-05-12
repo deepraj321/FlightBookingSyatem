@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyReserve Flight Booking</title>
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #172033;
+            background: #eef3fb;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        header {
+            background: linear-gradient(120deg, #102544, #235789);
+            color: #ffffff;
+            padding: 28px 48px;
+        }
+
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+        }
+
+        header p {
+            margin: 0;
+            color: #d9e6f5;
+        }
+
+        main {
+            max-width: 1080px;
+            margin: -18px auto 40px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(16, 37, 68, 0.12);
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            font-size: 22px;
+            color: #102544;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .grid-three {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .radio-row,
+        .terms-row {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .radio-row label,
+        .terms-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #c6d0df;
+            border-radius: 10px;
+            padding: 12px 13px;
+            font-size: 15px;
+            background: #ffffff;
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            width: auto;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 13px 18px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #235789;
+            color: #ffffff;
+        }
+
+        button.secondary {
+            background: #e8eef6;
+            color: #102544;
+        }
+
+        button:hover {
+            filter: brightness(0.96);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error {
+            background: #ffe9e9;
+            color: #9b1c1c;
+            border: 1px solid #f5b9b9;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 14px 0;
+            font-weight: 700;
+        }
+
+        .success {
+            background: #e6f8ed;
+            color: #176439;
+            border: 1px solid #aee4c2;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 14px 0;
+            font-weight: 700;
+        }
+
+        .flight-card {
+            border: 1px solid #d8e0eb;
+            border-radius: 14px;
+            padding: 18px;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            align-items: center;
+            gap: 16px;
+            margin: 14px 0;
+        }
+
+        .flight-code {
+            display: inline-block;
+            background: #eef5ff;
+            color: #235789;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .muted {
+            color: #65748a;
+            font-size: 14px;
+        }
+
+        .price {
+            font-size: 24px;
+            color: #102544;
+            font-weight: 800;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .summary-table th,
+        .summary-table td {
+            text-align: left;
+            border-bottom: 1px solid #e5ebf3;
+            padding: 12px 8px;
+        }
+
+        .summary-table th {
+            width: 32%;
+            color: #65748a;
+        }
+
+        @media (max-width: 760px) {
+            .grid,
+            .grid-three,
+            .flight-card {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>SkyReserve Flight Booking</h1>
+    <p>Demo flight booking system for UI automation practice</p>
+</header>
+
+<main>
+    <section id="search-section" class="card">
+        <h2 class="section-title">Search flights</h2>
+
+        <div class="radio-row" role="radiogroup" aria-label="Trip type">
+            <label for="trip-one-way">
+                <input type="radio" id="trip-one-way" name="tripType" value="One Way" />
+                One way
+            </label>
+            <label for="trip-round-trip">
+                <input type="radio" id="trip-round-trip" name="tripType" value="Round Trip" checked />
+                Round trip
+            </label>
+        </div>
+
+        <div id="search-error" class="error hidden"></div>
+
+        <div class="grid" style="margin-top: 18px;">
+            <div>
+                <label for="from-city">From</label>
+                <select id="from-city" aria-label="From city">
+                    <option value="New York">New York</option>
+                    <option value="London">London</option>
+                    <option value="Dubai">Dubai</option>
+                    <option value="Toronto">Toronto</option>
+                    <option value="Singapore">Singapore</option>
+                </select>
+            </div>
+            <div>
+                <label for="to-city">To</label>
+                <select id="to-city" aria-label="To city">
+                    <option value="London">London</option>
+                    <option value="New York">New York</option>
+                    <option value="Dubai">Dubai</option>
+                    <option value="Toronto">Toronto</option>
+                    <option value="Singapore">Singapore</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid" style="margin-top: 18px;">
+            <div>
+                <label for="departure-date">Departure date</label>
+                <input type="date" id="departure-date" aria-label="Departure date" />
+            </div>
+            <div id="return-date-group">
+                <label for="return-date">Return date</label>
+                <input type="date" id="return-date" aria-label="Return date" />
+            </div>
+        </div>
+
+        <div class="grid-three" style="margin-top: 18px;">
+            <div>
+                <label for="passenger-count">Passengers</label>
+                <select id="passenger-count" aria-label="Passenger count">
+                    <option value="1">1 passenger</option>
+                    <option value="2">2 passengers</option>
+                    <option value="3">3 passengers</option>
+                    <option value="4">4 passengers</option>
+                </select>
+            </div>
+            <div>
+                <label for="cabin-class">Cabin class</label>
+                <select id="cabin-class" aria-label="Cabin class">
+                    <option value="Economy">Economy</option>
+                    <option value="Premium Economy">Premium Economy</option>
+                    <option value="Business">Business</option>
+                    <option value="First Class">First Class</option>
+                </select>
+            </div>
+            <div>
+                <label for="preferred-airline">Preferred airline</label>
+                <select id="preferred-airline" aria-label="Preferred airline">
+                    <option value="Any Airline">Any Airline</option>
+                    <option value="SkyJet">SkyJet</option>
+                    <option value="AeroMax">AeroMax</option>
+                    <option value="Global Wings">Global Wings</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="search-flights" type="button">Search flights</button>
+        </div>
+    </section>
+
+    <section id="results-section" class="card hidden">
+        <h2 class="section-title">Available flights</h2>
+        <p id="search-summary" class="muted"></p>
+        <div id="flight-results"></div>
+    </section>
+
+    <section id="passenger-section" class="card hidden">
+        <h2 class="section-title">Passenger details</h2>
+        <div id="selected-flight-summary" class="success"></div>
+        <div id="passenger-error" class="error hidden"></div>
+
+        <div class="grid-three">
+            <div>
+                <label for="title">Title</label>
+                <select id="title" aria-label="Title">
+                    <option value="">Select title</option>
+                    <option value="Mr">Mr</option>
+                    <option value="Mrs">Mrs</option>
+                    <option value="Ms">Ms</option>
+                    <option value="Dr">Dr</option>
+                </select>
+            </div>
+            <div>
+                <label for="first-name">First name</label>
+                <input type="text" id="first-name" placeholder="First name" />
+            </div>
+            <div>
+                <label for="last-name">Last name</label>
+                <input type="text" id="last-name" placeholder="Last name" />
+            </div>
+        </div>
+
+        <div class="grid" style="margin-top: 18px;">
+            <div>
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="name@example.com" />
+            </div>
+            <div>
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" placeholder="+358401234567" />
+            </div>
+        </div>
+
+        <div class="grid-three" style="margin-top: 18px;">
+            <div>
+                <label for="passport-number">Passport number</label>
+                <input type="text" id="passport-number" placeholder="A12345678" />
+            </div>
+            <div>
+                <label for="seat-preference">Seat preference</label>
+                <select id="seat-preference" aria-label="Seat preference">
+                    <option value="Window">Window</option>
+                    <option value="Aisle">Aisle</option>
+                    <option value="Middle">Middle</option>
+                </select>
+            </div>
+            <div>
+                <label for="meal-preference">Meal preference</label>
+                <select id="meal-preference" aria-label="Meal preference">
+                    <option value="Standard">Standard</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Vegan">Vegan</option>
+                    <option value="Halal">Halal</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="terms-row" style="margin-top: 18px;">
+            <label for="terms">
+                <input type="checkbox" id="terms" />
+                I accept fare rules and booking terms
+            </label>
+        </div>
+
+        <div class="actions">
+            <button id="back-to-results" class="secondary" type="button">Back</button>
+            <button id="confirm-booking" type="button">Confirm booking</button>
+        </div>
+    </section>
+
+    <section id="confirmation-section" class="card hidden">
+        <h2 class="section-title">Booking confirmed</h2>
+        <div class="success" id="confirmation-message">Your flight booking has been confirmed.</div>
+        <table class="summary-table" aria-label="Booking summary">
+            <tbody>
+            <tr>
+                <th>Booking reference</th>
+                <td id="booking-reference"></td>
+            </tr>
+            <tr>
+                <th>Passenger</th>
+                <td id="confirmed-passenger"></td>
+            </tr>
+            <tr>
+                <th>Route</th>
+                <td id="confirmed-route"></td>
+            </tr>
+            <tr>
+                <th>Trip type</th>
+                <td id="confirmed-trip-type"></td>
+            </tr>
+            <tr>
+                <th>Travel dates</th>
+                <td id="confirmed-dates"></td>
+            </tr>
+            <tr>
+                <th>Flight</th>
+                <td id="confirmed-flight"></td>
+            </tr>
+            <tr>
+                <th>Cabin</th>
+                <td id="confirmed-cabin"></td>
+            </tr>
+            <tr>
+                <th>Seat preference</th>
+                <td id="confirmed-seat"></td>
+            </tr>
+            <tr>
+                <th>Meal preference</th>
+                <td id="confirmed-meal"></td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="actions">
+            <button id="start-new-booking" type="button">Start new booking</button>
+        </div>
+    </section>
+</main>
+
+<script>
+    const searchState = {};
+    let selectedFlight = null;
+
+    const flights = [
+        { code: 'SR-204', airline: 'SkyJet', time: '08:30 - 16:05', duration: '7h 35m', price: 620 },
+        { code: 'AM-719', airline: 'AeroMax', time: '12:15 - 20:40', duration: '8h 25m', price: 585 },
+        { code: 'GW-432', airline: 'Global Wings', time: '21:20 - 06:25', duration: '9h 05m', price: 540 }
+    ];
+
+    const oneWayRadio = document.getElementById('trip-one-way');
+    const roundTripRadio = document.getElementById('trip-round-trip');
+    const returnDateGroup = document.getElementById('return-date-group');
+    const searchError = document.getElementById('search-error');
+    const passengerError = document.getElementById('passenger-error');
+
+    function todayPlus(days) {
+        const date = new Date();
+        date.setDate(date.getDate() + days);
+        return date.toISOString().split('T')[0];
+    }
+
+    document.getElementById('departure-date').min = todayPlus(1);
+    document.getElementById('return-date').min = todayPlus(2);
+
+    function show(element) {
+        element.classList.remove('hidden');
+    }
+
+    function hide(element) {
+        element.classList.add('hidden');
+    }
+
+    function setError(element, message) {
+        element.textContent = message;
+        show(element);
+    }
+
+    function clearError(element) {
+        element.textContent = '';
+        hide(element);
+    }
+
+    function getTripType() {
+        return document.querySelector('input[name="tripType"]:checked').value;
+    }
+
+    function updateTripType() {
+        if (oneWayRadio.checked) {
+            hide(returnDateGroup);
+            document.getElementById('return-date').value = '';
+        } else {
+            show(returnDateGroup);
+        }
+    }
+
+    oneWayRadio.addEventListener('change', updateTripType);
+    roundTripRadio.addEventListener('change', updateTripType);
+
+    document.getElementById('search-flights').addEventListener('click', function () {
+        clearError(searchError);
+
+        const tripType = getTripType();
+        const fromCity = document.getElementById('from-city').value;
+        const toCity = document.getElementById('to-city').value;
+        const departureDate = document.getElementById('departure-date').value;
+        const returnDate = document.getElementById('return-date').value;
+        const passengerCount = document.getElementById('passenger-count').value;
+        const cabinClass = document.getElementById('cabin-class').value;
+        const preferredAirline = document.getElementById('preferred-airline').value;
+
+        if (fromCity === toCity) {
+            setError(searchError, 'Origin and destination cannot be the same.');
+            return;
+        }
+
+        if (!departureDate) {
+            setError(searchError, 'Please select a departure date.');
+            return;
+        }
+
+        if (tripType === 'Round Trip' && !returnDate) {
+            setError(searchError, 'Please select a return date for round trip.');
+            return;
+        }
+
+        if (tripType === 'Round Trip' && new Date(returnDate) <= new Date(departureDate)) {
+            setError(searchError, 'Return date must be after departure date.');
+            return;
+        }
+
+        Object.assign(searchState, {
+            tripType,
+            fromCity,
+            toCity,
+            departureDate,
+            returnDate,
+            passengerCount,
+            cabinClass,
+            preferredAirline
+        });
+
+        renderFlights();
+    });
+
+    function renderFlights() {
+        const resultsSection = document.getElementById('results-section');
+        const flightResults = document.getElementById('flight-results');
+        const preferred = searchState.preferredAirline;
+        const visibleFlights = preferred === 'Any Airline'
+            ? flights
+            : flights.filter(flight => flight.airline === preferred);
+
+        document.getElementById('search-summary').textContent = `${searchState.tripType}: ${searchState.fromCity} to ${searchState.toCity}, ${searchState.passengerCount} passenger(s), ${searchState.cabinClass}`;
+        flightResults.innerHTML = '';
+
+        visibleFlights.forEach((flight, index) => {
+            const card = document.createElement('div');
+            card.className = 'flight-card';
+            card.setAttribute('data-testid', `flight-card-${index}`);
+            card.innerHTML = `
+                <div>
+                    <span class="flight-code">${flight.code}</span>
+                    <h3>${flight.airline}</h3>
+                    <p class="muted">${searchState.fromCity} to ${searchState.toCity}</p>
+                </div>
+                <div>
+                    <strong>${flight.time}</strong>
+                    <p class="muted">Duration: ${flight.duration}</p>
+                </div>
+                <div>
+                    <div class="price">$${flight.price}</div>
+                    <button type="button" class="select-flight" data-index="${index}">Select flight</button>
+                </div>
+            `;
+            flightResults.appendChild(card);
+        });
+
+        document.querySelectorAll('.select-flight').forEach(button => {
+            button.addEventListener('click', function () {
+                selectedFlight = visibleFlights[Number(this.dataset.index)];
+                document.getElementById('selected-flight-summary').textContent = `Selected ${selectedFlight.airline} ${selectedFlight.code} for $${selectedFlight.price}`;
+                hide(resultsSection);
+                show(document.getElementById('passenger-section'));
+                window.scrollTo(0, document.body.scrollHeight);
+            });
+        });
+
+        show(resultsSection);
+        hide(document.getElementById('passenger-section'));
+        hide(document.getElementById('confirmation-section'));
+        window.scrollTo(0, resultsSection.offsetTop);
+    }
+
+    document.getElementById('back-to-results').addEventListener('click', function () {
+        hide(document.getElementById('passenger-section'));
+        show(document.getElementById('results-section'));
+    });
+
+    document.getElementById('confirm-booking').addEventListener('click', function () {
+        clearError(passengerError);
+
+        const title = document.getElementById('title').value;
+        const firstName = document.getElementById('first-name').value.trim();
+        const lastName = document.getElementById('last-name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const passport = document.getElementById('passport-number').value.trim();
+        const terms = document.getElementById('terms').checked;
+
+        if (!title || !firstName || !lastName || !email || !phone || !passport) {
+            setError(passengerError, 'Please complete all mandatory passenger details.');
+            return;
+        }
+
+        if (!email.includes('@')) {
+            setError(passengerError, 'Please enter a valid email address.');
+            return;
+        }
+
+        if (!terms) {
+            setError(passengerError, 'Please accept fare rules and booking terms.');
+            return;
+        }
+
+        const bookingRef = 'SKY-' + Math.floor(100000 + Math.random() * 900000);
+        const passenger = `${title} ${firstName} ${lastName}`;
+        const dates = searchState.tripType === 'Round Trip'
+            ? `${searchState.departureDate} to ${searchState.returnDate}`
+            : searchState.departureDate;
+
+        document.getElementById('booking-reference').textContent = bookingRef;
+        document.getElementById('confirmed-passenger').textContent = passenger;
+        document.getElementById('confirmed-route').textContent = `${searchState.fromCity} to ${searchState.toCity}`;
+        document.getElementById('confirmed-trip-type').textContent = searchState.tripType;
+        document.getElementById('confirmed-dates').textContent = dates;
+        document.getElementById('confirmed-flight').textContent = `${selectedFlight.airline} ${selectedFlight.code}`;
+        document.getElementById('confirmed-cabin').textContent = searchState.cabinClass;
+        document.getElementById('confirmed-seat').textContent = document.getElementById('seat-preference').value;
+        document.getElementById('confirmed-meal').textContent = document.getElementById('meal-preference').value;
+
+        hide(document.getElementById('search-section'));
+        hide(document.getElementById('results-section'));
+        hide(document.getElementById('passenger-section'));
+        show(document.getElementById('confirmation-section'));
+        window.scrollTo(0, 0);
+    });
+
+    document.getElementById('start-new-booking').addEventListener('click', function () {
+        window.location.reload();
+    });
+</script>
+</body>
+</html>
